@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FNaF Design Research</title>
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg-card: #12121a;
+    --bg-card-hover: #1a1a25;
+    --accent: #d4a017;
+    --accent-glow: rgba(212, 160, 23, 0.3);
+    --text: #e0e0e0;
+    --text-dim: #888;
+    --border: #2a2a35;
+    --red: #c0392b;
+    --green: #27ae60;
+    --mailbox: #8B4513;
+    --mailbox-dark: #5D2E0C;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .header {
+    text-align: center;
+    padding: 50px 20px 20px;
+    background: linear-gradient(180deg, rgba(212,160,23,0.06) 0%, transparent 100%);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle at 50% 50%, rgba(212,160,23,0.04) 0%, transparent 50%);
+    animation: pulse 5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.4; }
+    50% { transform: scale(1.1); opacity: 0.7; }
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    position: relative;
+    z-index: 1;
+  }
+  .logo-icon {
+    font-size: 44px;
+    filter: drop-shadow(0 0 10px var(--accent-glow));
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .logo h1 {
+    font-family: 'Creepster', cursive;
+    font-size: 44px;
+    color: var(--accent);
+    text-shadow: 0 0 20px var(--accent-glow), 0 0 40px rgba(212,160,23,0.15);
+    letter-spacing: 3px;
+  }
+  .logo h1 span {
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    font-size: 22px;
+    display: block;
+    letter-spacing: 7px;
+    text-transform: uppercase;
+    margin-top: -5px;
+  }
+  .subtitle {
+    margin-top: 10px;
+    color: var(--text-dim);
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 1;
+  }
+  .credits {
+    margin-top: 8px;
+    color: var(--accent);
+    font-size: 12px;
+    letter-spacing: 2px;
+    position: relative;
+    z-index: 1;
+    opacity: 0.8;
+  }
+  .search-container {
+    max-width: 700px;
+    margin: 35px auto 20px;
+    padding: 0 20px;
+    position: relative;
+    z-index: 10;
+  }
+  .search-box {
+    display: flex;
+    align-items: center;
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 5px 5px 5px 18px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+  .search-box:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 25px var(--accent-glow), 0 4px 20px rgba(0,0,0,0.4);
+  }
+  .search-icon {
+    font-size: 18px;
+    margin-right: 12px;
+    opacity: 0.5;
+    color: var(--accent);
+  }
+  .search-box input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 15px;
+    font-family: 'Inter', sans-serif;
+    padding: 12px 0;
+  }
+  .search-box input::placeholder { color: #555; }
+  .btn-search {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 12px 26px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+  }
+  .btn-search:hover {
+    transform: scale(1.04);
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+  .suggestions {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 20px; right: 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-height: 300px;
+    overflow-y: auto;
+    display: none;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+    z-index: 100;
+  }
+  .suggestion-item {
+    padding: 12px 20px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .suggestion-item:last-child { border-bottom: none; }
+  .suggestion-item:hover { background: var(--bg-card-hover); }
+  .suggestion-item .sugg-icon { font-size: 20px; }
+  .suggestion-item .sugg-name { font-weight: 600; font-size: 14px; }
+  .suggestion-item .sugg-type {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--text-dim);
+    background: var(--bg);
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+  .results-area {
+    max-width: 900px;
+    margin: 0 auto 30px;
+    padding: 0 20px;
+    min-height: 200px;
+  }
+  .result-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+    margin-bottom: 18px;
+    animation: slideUp 0.4s ease-out;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .result-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 18px;
+  }
+  .result-emoji {
+    font-size: 36px;
+    filter: drop-shadow(0 0 8px rgba(255,255,255,0.08));
+  }
+  .result-title {
+    font-family: 'Creepster', cursive;
+    font-size: 30px;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+  .result-type {
+    display: inline-block;
+    background: rgba(212,160,23,0.12);
+    color: var(--accent);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+  .result-desc {
+    color: var(--text);
+    line-height: 1.8;
+    font-size: 14.5px;
+    margin-bottom: 18px;
+  }
+  .result-desc strong {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .physical-desc {
+    background: rgba(255,255,255,0.03);
+    border-left: 3px solid var(--accent);
+    padding: 14px 18px;
+    border-radius: 0 12px 12px 0;
+    margin-bottom: 18px;
+  }
+  .physical-desc h4 {
+    color: var(--accent);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+  .physical-desc p {
+    color: #aaa;
+    font-size: 13.5px;
+    line-height: 1.7;
+  }
+  .images-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .img-card {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    transition: all 0.3s;
+    cursor: pointer;
+    background: #0a0a0f;
+  }
+  .img-card:hover {
+    transform: scale(1.03);
+    border-color: var(--accent);
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+  .img-card img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    display: block;
+  }
+  .img-card .img-caption {
+    padding: 8px 10px;
+    font-size: 11px;
+    color: var(--text-dim);
+    text-align: center;
+    background: var(--bg-card);
+  }
+  .no-results {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--text-dim);
+  }
+  .no-results .big-icon {
+    font-size: 50px;
+    margin-bottom: 15px;
+    display: block;
+    color: var(--red);
+  }
+  .no-results h3 {
+    font-family: 'Creepster', cursive;
+    font-size: 24px;
+    color: var(--red);
+    margin-bottom: 10px;
+  }
+  .no-results p {
+    font-size: 14px;
+    max-width: 400px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+  .stats-bar {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .stat-chip {
+    background: rgba(255,255,255,0.04);
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .stat-chip .stat-label { color: var(--text-dim); }
+  .stat-chip .stat-value { color: var(--accent); font-weight: 700; }
+  .related-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .tag {
+    background: rgba(212,160,23,0.1);
+    color: var(--accent);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid rgba(212,160,23,0.2);
+  }
+  .tag:hover {
+    background: var(--accent);
+    color: #000;
+  }
+  .mailbox-section {
+    max-width: 700px;
+    margin: 40px auto 60px;
+    padding: 0 20px;
+  }
+  .mailbox-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .mailbox-header h3 {
+    font-family: 'Creepster', cursive;
+    font-size: 22px;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+  .mailbox-icon {
+    font-size: 26px;
+    color: var(--mailbox);
+  }
+  .mailbox-box {
+    background: linear-gradient(145deg, var(--mailbox-dark), var(--mailbox));
+    border: 3px solid var(--mailbox);
+    border-radius: 8px 8px 4px 4px;
+    padding: 24px;
+    position: relative;
+    box-shadow: 0 8px 30px rgba(139, 69, 19, 0.3), inset 0 2px 10px rgba(0,0,0,0.3);
+  }
+  .mailbox-box::before {
+    content: '';
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60%;
+    height: 12px;
+    background: linear-gradient(180deg, #A0522D, var(--mailbox));
+    border-radius: 4px 4px 0 0;
+    border: 2px solid var(--mailbox-dark);
+    border-bottom: none;
+  }
+  .mailbox-box::after {
+    content: '';
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 8px;
+    height: 8px;
+    background: #DAA520;
+    border-radius: 50%;
+    box-shadow: 0 0 6px rgba(218,165,32,0.6);
+  }
+  .mailbox-label {
+    color: #DEB887;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+  .mailbox-textarea {
+    width: 100%;
+    background: rgba(0,0,0,0.35);
+    border: 1px solid rgba(139,69,19,0.5);
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: #DEB887;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    resize: vertical;
+    min-height: 90px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .mailbox-textarea:focus { border-color: #DAA520; }
+  .mailbox-textarea::placeholder { color: rgba(222,184,135,0.4); }
+  .mailbox-btn {
+    margin-top: 12px;
+    background: linear-gradient(180deg, #DAA520, #B8860B);
+    color: #000;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+    box-shadow: 0 4px 12px rgba(218,165,32,0.3);
+  }
+  .mailbox-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(218,165,32,0.4);
+  }
+  .mailbox-success {
+    display: none;
+    margin-top: 12px;
+    color: var(--green);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .footer {
+    text-align: center;
+    padding: 25px 20px;
+    border-top: 1px solid var(--border);
+    color: #444;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+  .footer .credit-name {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .scan-line {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    opacity: 0.2;
+    animation: scan 4s linear infinite;
+    pointer-events: none;
+    z-index: 9999;
+  }
+  @keyframes scan {
+    0% { transform: translateY(-100vh); }
+    100% { transform: translateY(100vh); }
+  }
+  @media (max-width: 600px) {
+    .logo h1 { font-size: 30px; }
+    .logo h1 span { font-size: 15px; letter-spacing: 4px; }
+    .search-box { flex-direction: column; padding: 10px; }
+    .btn-search { width: 100%; margin-top: 8px; }
+    .result-title { font-size: 24px; }
+    .images-grid { grid-template-columns: 1fr 1fr; }
+    .mailbox-box { padding: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="scan-line"></div>
+<div id="app">
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon">*</div>
+      <h1>FNaF <span>Design Research</span></h1>
+    </div>
+    <p class="subtitle">Archivio interattivo della lore di Five Nights at Freddy's</p>
+    <p class="credits">by Cristian (smearygoat)</p>
+  </header>
+  <div class="search-container">
+    <div class="search-box">
+      <span class="search-icon">*</span>
+      <input type="text" id="searchInput" placeholder="Cerca nella lore: Phone Guy, Freddy, Springtrap, Pizzaplex, Bite of '87..." autocomplete="off">
+      <button id="searchBtn" class="btn-search">CERCA</button>
+    </div>
+    <div id="suggestions" class="suggestions"></div>
+  </div>
+  <div id="resultsArea" class="results-area"></div>
+  <div class="mailbox-section">
+    <div class="mailbox-header">
+      <span class="mailbox-icon">*</span>
+      <h3>Casella dei Suggerimenti</h3>
+    </div>
+    <div class="mailbox-box">
+      <div class="mailbox-label">Segnala contenuti mancanti</div>
+      <textarea id="suggestionBox" class="mailbox-textarea" placeholder="Scrivi qui cosa vorresti aggiungere alla lore (es. personaggi, ambientazioni, eventi, teorie...)&#10;&#10;Il tuo messaggio verra salvato localmente."></textarea>
+      <button class="mailbox-btn" onclick="submitSuggestion()">INVIA SUGGERIMENTO</button>
+      <div id="mailboxSuccess" class="mailbox-success">Suggerimento registrato. Grazie per il contributo!</div>
+    </div>
+  </div>
+  <footer class="footer">
+    <p>FNaF Design Research — Wiki non ufficiale | Tutti i diritti dei personaggi appartengono a Scott Cawthon</p>
+    <p style="margin-top:4px;">Progetto a cura di <span class="credit-name">Cristian (smearygoat)</span></p>
+  </footer>
+</div>
+
+<script>
+un animatronic gigante apparso in <strong>FNaF: Security Breach</strong>. E una versione enorme del personaggio Music Man di FNaF 6, ma con un design da DJ. Ha un corpo a forma di ragno con sei braccia, una testa enorme con un sorriso enorme e occhi espressivi. DJ Music Man si trova nella sala da ballo del Pizzaplex, dove controlla la musica e le luci. E un personaggio che alterna momenti di calma a momenti di aggressivita, inseguendo il giocatore attraverso corridoi stretti.`,
+    physical: `Figura gigantesca a forma di ragno con sei braccia sottili e snodate. Ha una testa enorme con un sorriso enorme, occhi espressivi e cuffie da DJ. Il corpo e bianco con dettagli viola e rosa. Le sue braccia terminano in mani a tre dita. E molto piu grande di un essere umano normale, rendendo i suoi inseguimenti particolarmente claustrofobici.`,
+    firstAppearance: 'FNaF: Security Breach (2021)', role: 'Antagonista',
+    images: ['https://static.wikia.nocookie.net/freddy-fazbears-pizza/images/6/6b/DJ_Music_Man.png','https://static.wikia.nocookie.net/freddy-fazbears-pizza/images/8/8e/DJ_Music_Man_Chase.gif']
+  },
+  {
+    id: 'theone', name: 'The One You Should Not Have Killed', icon: '*', type: 'Spirito / Entita',
+    aliases: ['the one','cassidy','vengeful spirit','golden freddy spirit','fnaf ucn'],
+    description: `<strong>The One You Should Not Have Killed</strong> ("Colui che non avresti dovuto uccidere") e l'entita vendicativa che tortura William Afton in <strong>Ultimate Custom Night (UCN)</strong>. Si presume che questo spirito sia <strong>Cassidy</strong>, il quinto bambino ucciso da Afton, lo spirito di Golden Freddy. In UCN, Cassidy ha creato un purgatorio personale per Afton, dove e costretto a sopravvivere a notti infinite con tutti gli animatronic. Questo spirito e cosi pieno di rabbia e desiderio di vendetta che non permette ad Afton di morire, intrappolandolo in un ciclo eterno di sofferenza.`,
+    physical: `Appare come una figura fantasma con un volto di bambino distorto e inquietante. Ha occhi neri vuoti con lacrime che scorrono. In alcune rappresentazioni, appare come un volto che emerge dall'oscurita. La sua forma e eterea e spettrale, con un'aura di odio e vendetta palpabile.`,
+    firstAppearance: 'FNaF: Ultimate Custom Night (2018)', role: 'Torturatore / Spirito vendicativo',
+    images: ['https://static.wikia.nocookie.net/freddy-fazbears-pizza/images/6/6b/The_One.png','https://static.wikia.nocookie.net/freddy-fazbears-pizza/images/8/8e/Cassidy_Spirit.png']
+  },
+  {
+    id: 'fredbear', name: 'Fredbear', icon: '*', type: 'Animatronic',
+    aliases: ['fredbear','fnaf 4 fredbear','spring freddy','original freddy'],
+    description: `Fredbear e la versione originale di Freddy Fazbear, apparsa in <strong>FNaF 4</strong> attraverso i minigame. E un orso giallo-oro con un cappello viola e un papillon viola. Fredbear e il personaggio principale di Fredbear's Family Diner, il primo ristorante della catena, precedente a Freddy Fazbear's Pizza. E associato al tragico "Bite of '83" (o '87), quando il Crying Child venne morso durante una festa di compleanno. Fredbear rappresenta l'innocenza perduta e l'inizio della tragedia che segna tutta la saga.`,
+    physical: `Orso giallo-oro con un cappello viola e un papillon viola. Ha un aspetto simile a Golden Freddy ma piu grande e con un design diverso. Ha denti bianchi, occhi azzurri e un naso nero. Il suo design e piu "cartoonesco" e meno minaccioso rispetto agli animatronic successivi, rendendo il suo ruolo nella tragedia ancora piu inquietante.`,
+    firstAppearance: 'FNaF 4 (2015)', role: 'Mascotte originale / Catalizzatore',
+    images: ['https://static.wikia.nocookie.net/freddy-fazbears-pizza/images/6/6b/Fredbear.png','https://static.wikia.nocookie.net/freddy-fazbears-pizza/images/8/8e/Fredbear_Family_Diner.png']
+  },
+  {
+    id: 'springbonnie', name: 'Spring Bonnie', icon: '*', type: 'Animatronic',
+    aliases: ['spring bonnie','springbonnie','fnaf 4 bonnie','yellow bonnie'],
+    description: `Spring Bonnie e la versione originale di Bonnie, compagna di Fredbear in <strong>Fredbear's Family Diner</strong>. E un coniglio giallo-oro simile a Springtrap (infatti, Springtrap e il costume di Spring Bonnie con William Afton intrappolato dentro). Spring Bonnie e il costume che William Afton usava per attirare i bambini durante l'incidente dei bambini scomparsi. Il costume a molla era progettato per essere indossato da un animatore, ma le molle erano pericolose e potevano chiudersi con forza letale.`,
+    physical: `Coniglio giallo-oro con un aspetto simile a Bonnie ma di colore diverso. Ha orecchi lunghi, un naso nero e un sorriso amichevole. Il costume e progettato per essere indossato da un umano, con molle interne che permettono il movimento. In condizioni normali, appare come una mascotte allegra e accogliente.`,
+    firstAppearance: 'FNaF 3 (menzionato, 2015)', role: 'Mascotte originale / Arma omicida',
+    images: ['https://static.wikia.nocookie.net/freddy-fazbears-pizza/images/6/6b/Spring_Bonnie.png','https://static.wikia.nocookie.net/freddy-fazbears-pizza/images/8/8e/Spring_Bonnie_Suit.png']
+  },
+  {
+    id: 'charlotte', name: 'Charlotte Emily', icon: '*', type: 'Personaggio umano / Spirito',
+    aliases: ['charlotte','charlie emily','the puppet spirit','henry daughter'],
+    description: `Charlotte Emily e la figlia di Henry Emily e la prima vittima di William Afton. Venne uccisa fuori da Freddy Fazbear's Pizza mentre Henry era distratto. Il suo spirito si impossesso di The Puppet, l'animatronic che Henry aveva creato per proteggerla. Da allora, Charlotte/The Puppet ha il compito di "dare la vita" agli altri animatronic, infondendo gli spiriti dei bambini uccisi nei loro corpi meccanici. Charlotte e la figura piu compassionevole della lore, una bambina innocente che continua a proteggere gli altri anche dopo la morte.`,
+    physical: `Come
